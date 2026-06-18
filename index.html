@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Numération - 2e Cycle</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel pour JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script>
+      Babel.registerPreset('react-classic', {
+        presets: [
+          [Babel.availablePresets['react'], { runtime: 'classic' }]
+        ]
+      });
+    </script>
+
+    <!-- Google Fonts pour un style ludique -->
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 30px 30px;
+            user-select: none; /* Évite la sélection de texte accidentelle sur TNI */
+        }
+        .titre-ludique {
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        /* Animations */
+        @keyframes bounce-slight {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-slight {
+            animation: bounce-slight 2s infinite ease-in-out;
+        }
+        
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Styles spécifiques pour le Glisser-Déposer / Sélection */
+        .bubble {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .bubble:active {
+            transform: scale(0.95);
+        }
+        .bubble.selected {
+            background-color: #4ade80; /* Vert succès */
+            color: white;
+            border-color: #166534;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="react-classic">
+        const { useState, useEffect } = React;
+
+        // ==========================================
+        // COMPOSANT PRINCIPAL (APP)
+        // ==========================================
+        function App() {
+            const [activeTab, setActiveTab] = useState('revision'); // 'revision' ou 'pratique'
+
+            return (
+                <div className="max-w-5xl mx-auto p-4 min-h-screen flex flex-col">
+                    {/* En-tête */}
+                    <header className="text-center mb-8 mt-4 animate-pop-in">
+                        <h1 className="titre-ludique text-4xl md:text-6xl font-bold text-blue-600 drop-shadow-md">
+                            🚀 Mission Numération 🌟
+                        </h1>
+                        <p className="text-xl text-gray-600 mt-2 font-bold">Nombres de 0 à 100 000</p>
+                    </header>
+
+                    {/* Navigation (Onglets) */}
+                    <div className="flex justify-center gap-4 mb-8">
+                        <button 
+                            onClick={() => setActiveTab('revision')}
+                            className={`px-8 py-4 rounded-full font-bold text-xl md:text-2xl transition-all shadow-lg border-b-4 ${
+                                activeTab === 'revision' 
+                                ? 'bg-yellow-400 text-yellow-900 border-yellow-600 scale-105' 
+                                : 'bg-white text-gray-500 border-gray-200 hover:bg-yellow-100'
+                            }`}
+                        >
+                            📚 Révision des concepts
+                        </button>
+                        <button 
+                            onClick={() => setActiveTab('pratique')}
+                            className={`px-8 py-4 rounded-full font-bold text-xl md:text-2xl transition-all shadow-lg border-b-4 ${
+                                activeTab === 'pratique' 
+                                ? 'bg-green-400 text-green-900 border-green-600 scale-105' 
+                                : 'bg-white text-gray-500 border-gray-200 hover:bg-green-100'
+                            }`}
+                        >
+                            🎮 Pratique (Jeu)
+                        </button>
+                    </div>
+
+                    {/* Contenu principal */}
+                    <main className="flex-grow bg-white rounded-3xl shadow-xl p-4 md:p-8 border-4 border-blue-200 animate-pop-in relative overflow-hidden">
+                        {activeTab === 'revision' ? <TabRevision /> : <TabPratique />}
+                    </main>
+
+                    <footer className="text-center mt-8 text-gray-500 font-bold">
+                        Conçu pour le 2e cycle du primaire - Québec 🍁
+                    </footer>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // ONGLET 1 : RÉVISION DES CONCEPTS
+        // ==========================================
+        function TabRevision() {
+            return (
+                <div className="space-y-12">
+                    <h2 className="text-3xl font-extrabold text-center text-purple-600 mb-8">Rappel des super-pouvoirs mathématiques !</h2>
+                    
+                    {/* Section 1: Valeur de position */}
+                    <div className="bg-blue-50 rounded-2xl p-6 border-2 border-blue-200 shadow-inner">
+                        <h3 className="text-2xl font-bold text-blue-800 flex items-center gap-2 mb-4">
+                            <span>🏰</span> Le tableau de numération
+                        </h3>
+                        <p className="text-lg mb-4">Chaque chiffre a une valeur différente selon sa <strong>position</strong> dans le nombre.</p>
+                        
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-center text-xl md:text-2xl border-collapse bg-white rounded-xl overflow-hidden shadow">
+                                <thead>
+                                    <tr className="bg-blue-500 text-white">
+                                        <th className="p-3 border-r border-blue-400">Dizaines de mille (DM)</th>
+                                        <th className="p-3 border-r border-blue-400">Unités de mille (UM)</th>
+                                        <th className="p-3 border-r border-blue-400">Centaines (C)</th>
+                                        <th className="p-3 border-r border-blue-400">Dizaines (D)</th>
+                                        <th className="p-3">Unités (U)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr className="font-bold text-gray-700">
+                                        <td className="p-4 border-r border-gray-200 text-purple-600">4</td>
+                                        <td className="p-4 border-r border-gray-200 text-red-500">2</td>
+                                        <td className="p-4 border-r border-gray-200 text-green-600">8</td>
+                                        <td className="p-4 border-r border-gray-200 text-orange-500">5</td>
+                                        <td className="p-4 text-blue-600">1</td>
+                                    </tr>
+                                    <tr className="text-sm bg-gray-50 text-gray-500">
+                                        <td className="p-2 border-r">40 000</td>
+                                        <td className="p-2 border-r">2 000</td>
+                                        <td className="p-2 border-r">800</td>
+                                        <td className="p-2 border-r">50</td>
+                                        <td className="p-2">1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-center mt-4 text-xl font-bold text-gray-700">
+                            On lit : Quarante-deux-mille-huit-cent-cinquante-et-un (42 851)
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {/* Section 2: Comparaison */}
+                        <div className="bg-green-50 rounded-2xl p-6 border-2 border-green-200 shadow-inner">
+                            <h3 className="text-2xl font-bold text-green-800 flex items-center gap-2 mb-4">
+                                <span>🐊</span> Comparer les nombres
+                            </h3>
+                            <p className="text-lg mb-4">Le crocodile mange toujours le plus gros nombre !</p>
+                            <div className="space-y-4 text-xl font-bold text-center">
+                                <div className="bg-white p-4 rounded-xl shadow-sm border border-green-100 flex justify-between items-center">
+                                    <span className="text-blue-600">45 200</span>
+                                    <span className="text-3xl text-green-600">&gt;</span>
+                                    <span className="text-blue-600">45 020</span>
+                                </div>
+                                <div className="text-sm text-gray-500">"Plus grand que"</div>
+                                
+                                <div className="bg-white p-4 rounded-xl shadow-sm border border-green-100 flex justify-between items-center">
+                                    <span className="text-blue-600">12 400</span>
+                                    <span className="text-3xl text-red-600">&lt;</span>
+                                    <span className="text-blue-600">13 100</span>
+                                </div>
+                                <div className="text-sm text-gray-500">"Plus petit que"</div>
+                            </div>
+                        </div>
+
+                        {/* Section 3: Pair / Impair */}
+                        <div className="bg-pink-50 rounded-2xl p-6 border-2 border-pink-200 shadow-inner">
+                            <h3 className="text-2xl font-bold text-pink-800 flex items-center gap-2 mb-4">
+                                <span>🎭</span> Pair ou Impair ?
+                            </h3>
+                            <p className="text-lg mb-4">Regarde toujours le chiffre des <strong>unités</strong> (le dernier !).</p>
+                            
+                            <div className="bg-white rounded-xl p-4 shadow-sm mb-4 border border-pink-100">
+                                <div className="font-bold text-xl text-purple-600 mb-2">Nombres Pairs</div>
+                                <p>Se terminent par : <span className="bg-purple-100 px-2 py-1 rounded font-bold text-purple-800">0, 2, 4, 6, 8</span></p>
+                                <p className="text-sm text-gray-500 mt-1">Ex: 34 50<strong className="text-purple-600">8</strong></p>
+                            </div>
+
+                            <div className="bg-white rounded-xl p-4 shadow-sm border border-pink-100">
+                                <div className="font-bold text-xl text-orange-600 mb-2">Nombres Impairs</div>
+                                <p>Se terminent par : <span className="bg-orange-100 px-2 py-1 rounded font-bold text-orange-800">1, 3, 5, 7, 9</span></p>
+                                <p className="text-sm text-gray-500 mt-1">Ex: 81 23<strong className="text-orange-600">1</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // ONGLET 2 : PRATIQUE (JEU INTERACTIF)
+        // ==========================================
+        function TabPratique() {
+            const [questions, setQuestions] = useState([]);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [gameState, setGameState] = useState('playing'); // playing, feedback, finished
+            const [feedbackInfo, setFeedbackInfo] = useState({ isCorrect: false, message: '' });
+
+            // Générateur de questions aléatoires
+            const generateQuestions = () => {
+                const qList = [];
+
+                // Q1: Valeur de position (Lecture/Écriture)
+                const dM1 = Math.floor(Math.random() * 9) + 1;
+                const uM1 = Math.floor(Math.random() * 10);
+                const c1 = Math.floor(Math.random() * 10);
+                const d1 = Math.floor(Math.random() * 10);
+                const u1 = Math.floor(Math.random() * 10);
+                const answer1 = (dM1 * 10000) + (uM1 * 1000) + (c1 * 100) + (d1 * 10) + u1;
+                
+                // Pièges pour Q1
+                let wrong1_1 = (dM1 * 1000) + (uM1 * 100) + (c1 * 10) + u1; // Décalage
+                let wrong1_2 = answer1 + 10000;
+                
+                qList.push({
+                    type: 'mcq',
+                    title: "Représentation (Base 10)",
+                    question: `Quel nombre est formé de ${dM1} dizaines de mille, ${uM1} unités de mille, ${c1} centaines, ${d1} dizaines et ${u1} unités ?`,
+                    options: shuffleArray([answer1, wrong1_1, wrong1_2]),
+                    correctAnswer: answer1,
+                    hint: "Place chaque chiffre dans le bon ordre : DM UM C D U."
+                });
+
+                // Q2: Comparaison
+                const baseQ2 = Math.floor(Math.random() * 50000) + 10000;
+                const offset = Math.floor(Math.random() * 90) + 10;
+                const isGreater = Math.random() > 0.5;
+                const num1_q2 = baseQ2;
+                const num2_q2 = isGreater ? baseQ2 - offset : baseQ2 + offset;
+                const correctSymbol = num1_q2 > num2_q2 ? '>' : '<';
+
+                qList.push({
+                    type: 'mcq',
+                    title: "Comparaison",
+                    question: `Choisis le bon symbole pour comparer : ${num1_q2} ___ ${num2_q2}`,
+                    options: ['<', '>', '='],
+                    correctAnswer: correctSymbol,
+                    hint: "Le crocodile mange toujours le nombre le plus grand !"
+                });
+
+                // Q3: Régularité (Bonds)
+                const starts = [1000, 2050, 45000, 80200, 55000];
+                const steps = [10, 50, 100, 1000];
+                const startNum = starts[Math.floor(Math.random() * starts.length)];
+                const step = steps[Math.floor(Math.random() * steps.length)];
+                const seq = [startNum, startNum + step, startNum + (step*2)];
+                const missing = startNum + (step*3);
+                
+                qList.push({
+                    type: 'mcq',
+                    title: "Régularités (Sauts)",
+                    question: `Complète la suite : ${seq[0]}, ${seq[1]}, ${seq[2]}, ___`,
+                    options: shuffleArray([missing, missing + step, missing - (step/2) ]),
+                    correctAnswer: missing,
+                    hint: `Regarde de combien on avance entre ${seq[0]} et ${seq[1]}.`
+                });
+
+                // Q4: Pair ou Impair
+                const numQ4 = Math.floor(Math.random() * 89999) + 10000;
+                const isPair = numQ4 % 2 === 0;
+
+                qList.push({
+                    type: 'mcq',
+                    title: "Propriétés des nombres",
+                    question: `Le nombre ${numQ4} est-il pair ou impair ?`,
+                    options: ["Pair", "Impair"],
+                    correctAnswer: isPair ? "Pair" : "Impair",
+                    hint: "Regarde seulement le dernier chiffre (les unités)."
+                });
+
+                // Q5: Ordre croissant (Activité Interactive Spéciale)
+                const n1 = Math.floor(Math.random() * 50000) + 10000;
+                const n2 = n1 + Math.floor(Math.random() * 1000) + 10;
+                const n3 = n2 + Math.floor(Math.random() * 1000) + 10;
+                const n4 = n3 + Math.floor(Math.random() * 1000) + 10;
+                const shuffledNumbers = shuffleArray([n1, n2, n3, n4]);
+
+                qList.push({
+                    type: 'order',
+                    title: "Ordre Croissant",
+                    question: "Clique sur les nombres pour les placer en ordre CROISSANT (du plus petit au plus grand).",
+                    items: shuffledNumbers,
+                    correctOrder: [n1, n2, n3, n4],
+                    hint: "Trouve le plus petit nombre en regardant d'abord les dizaines de mille !"
+                });
+
+                setQuestions(qList);
+                setCurrentQIndex(0);
+                setScore(0);
+                setGameState('playing');
+            };
+
+            // Fonction utilitaire pour mélanger
+            const shuffleArray = (array) => {
+                const newArr = [...array];
+                for (let i = newArr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+                }
+                return newArr;
+            };
+
+            // Initialisation
+            useEffect(() => {
+                generateQuestions();
+            }, []);
+
+            // Gestion des réponses
+            const handleAnswer = (isCorrect, message) => {
+                setFeedbackInfo({ isCorrect, message });
+                setGameState('feedback');
+                if (isCorrect) setScore(s => s + 1);
+            };
+
+            const nextQuestion = () => {
+                if (currentQIndex < questions.length - 1) {
+                    setCurrentQIndex(curr => curr + 1);
+                    setGameState('playing');
+                } else {
+                    setGameState('finished');
+                }
+            };
+
+            if (questions.length === 0) return <div>Chargement...</div>;
+
+            const currentQ = questions[currentQIndex];
+
+            // Écran final
+            if (gameState === 'finished') {
+                return (
+                    <div className="text-center py-12 animate-pop-in">
+                        <div className="text-6xl mb-4">🏆</div>
+                        <h2 className="text-4xl font-bold text-blue-600 mb-4">Mission accomplie !</h2>
+                        <p className="text-2xl mb-8">Ton score : <span className="font-bold text-green-500">{score} / {questions.length}</span></p>
+                        
+                        {score === questions.length ? (
+                            <p className="text-xl text-yellow-600 font-bold mb-8 animate-bounce-slight">Parfait ! Tu es un maître de la numération ! 🌟</p>
+                        ) : (
+                            <p className="text-xl text-gray-600 mb-8">Bon travail ! Tu peux faire encore mieux en réessayant. 💪</p>
+                        )}
+
+                        <button 
+                            onClick={generateQuestions}
+                            className="bg-purple-500 hover:bg-purple-600 text-white font-bold text-2xl py-4 px-8 rounded-full shadow-lg border-b-4 border-purple-700 transform transition hover:scale-105 active:translate-y-1 active:border-b-0"
+                        >
+                            🔄 Recommencer une mission
+                        </button>
+                    </div>
+                );
+            }
+
+            return (
+                <div>
+                    {/* Header de jeu : Progresion et Score */}
+                    <div className="flex justify-between items-center mb-6 bg-gray-50 p-4 rounded-2xl">
+                        <div className="text-lg font-bold text-gray-500">
+                            Question {currentQIndex + 1} / {questions.length}
+                        </div>
+                        <div className="flex gap-1">
+                            {questions.map((_, i) => (
+                                <div key={i} className={`h-3 w-8 md:w-12 rounded-full ${i < currentQIndex ? 'bg-green-400' : i === currentQIndex ? 'bg-blue-500 animate-pulse' : 'bg-gray-200'}`}></div>
+                            ))}
+                        </div>
+                        <div className="text-lg font-bold text-yellow-500 flex items-center gap-1">
+                            ⭐ {score}
+                        </div>
+                    </div>
+
+                    {/* Zone de la question */}
+                    <div className="bg-white border-2 border-blue-100 rounded-2xl p-6 md:p-10 mb-6 shadow-sm relative min-h-[300px]">
+                        
+                        <h3 className="text-sm font-bold text-purple-500 uppercase tracking-wider mb-2">{currentQ.title}</h3>
+                        <p className="text-2xl md:text-3xl font-bold text-gray-800 mb-8">{currentQ.question}</p>
+
+                        {/* Rendu dynamique selon le type de question */}
+                        {gameState === 'playing' && currentQ.type === 'mcq' && (
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {currentQ.options.map((opt, i) => (
+                                    <button 
+                                        key={i}
+                                        onClick={() => {
+                                            if (opt === currentQ.correctAnswer) {
+                                                handleAnswer(true, "Excellent ! Bonne réponse ! 🎉");
+                                            } else {
+                                                handleAnswer(false, `Oups ! ${currentQ.hint}`);
+                                            }
+                                        }}
+                                        className="bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-2xl md:text-3xl py-6 px-4 rounded-2xl border-b-4 border-blue-200 hover:border-blue-300 transition-all active:scale-95"
+                                    >
+                                        {opt}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {gameState === 'playing' && currentQ.type === 'order' && (
+                            <InteractiveOrderQuestion 
+                                items={currentQ.items} 
+                                correctOrder={currentQ.correctOrder} 
+                                onResult={handleAnswer} 
+                                hint={currentQ.hint}
+                            />
+                        )}
+
+                        {/* Feedback Overlay */}
+                        {gameState === 'feedback' && (
+                            <div className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 animate-pop-in bg-white bg-opacity-95 backdrop-blur-sm z-10 border-4 ${feedbackInfo.isCorrect ? 'border-green-400' : 'border-red-400'}`}>
+                                <div className={`text-6xl mb-4 ${feedbackInfo.isCorrect ? 'animate-bounce-slight' : 'animate-shake'}`}>
+                                    {feedbackInfo.isCorrect ? '✅' : '❌'}
+                                </div>
+                                <h4 className={`text-3xl font-bold mb-4 text-center ${feedbackInfo.isCorrect ? 'text-green-600' : 'text-red-500'}`}>
+                                    {feedbackInfo.message}
+                                </h4>
+                                {!feedbackInfo.isCorrect && (
+                                    <p className="text-gray-600 text-lg mb-6 text-center max-w-md">La bonne réponse était : <span className="font-bold text-blue-600">{currentQ.type === 'order' ? currentQ.correctOrder.join(' < ') : currentQ.correctAnswer}</span></p>
+                                )}
+                                <button 
+                                    onClick={nextQuestion}
+                                    className={`font-bold text-xl py-3 px-8 rounded-full text-white shadow-md transform transition hover:scale-105 ${feedbackInfo.isCorrect ? 'bg-green-500 hover:bg-green-600' : 'bg-blue-500 hover:bg-blue-600'}`}
+                                >
+                                    Continuer ➡️
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Bouton de réinitialisation bas de page */}
+                    <div className="text-center">
+                        <button 
+                            onClick={generateQuestions}
+                            className="text-gray-400 hover:text-gray-600 font-bold underline"
+                        >
+                            Recommencer du début
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // COMPOSANT : QUESTION D'ORDRE INTERACTIVE
+        // ==========================================
+        function InteractiveOrderQuestion({ items, correctOrder, onResult, hint }) {
+            const [selectedItems, setSelectedItems] = useState([]);
+            const [errorState, setErrorState] = useState(false);
+
+            const handleItemClick = (num) => {
+                // Si déjà cliqué, on ignore
+                if (selectedItems.includes(num)) return;
+
+                const nextIndex = selectedItems.length;
+                const expectedNum = correctOrder[nextIndex];
+
+                if (num === expectedNum) {
+                    // Bonne sélection
+                    const newSelected = [...selectedItems, num];
+                    setSelectedItems(newSelected);
+                    setErrorState(false);
+
+                    // Si tout est trouvé
+                    if (newSelected.length === correctOrder.length) {
+                        setTimeout(() => {
+                            onResult(true, "Super ! Tu as tout placé dans le bon ordre ! 🌟");
+                        }, 500);
+                    }
+                } else {
+                    // Mauvaise sélection
+                    setErrorState(true);
+                    setTimeout(() => setErrorState(false), 500); // Enlève l'animation d'erreur
+                    setTimeout(() => {
+                        onResult(false, `Oups ! Tu as cliqué sur ${num}, mais le plus petit nombre restant était ${expectedNum}. ${hint}`);
+                    }, 500);
+                }
+            };
+
+            return (
+                <div className="flex flex-col items-center">
+                    {/* Zone d'atterrissage (les cases remplies au fur et à mesure) */}
+                    <div className="flex flex-wrap justify-center gap-2 md:gap-4 mb-8 min-h-[4rem] w-full bg-gray-50 rounded-xl p-4 border border-gray-200">
+                        {correctOrder.map((_, i) => (
+                            <div key={i} className="h-12 w-24 md:h-16 md:w-32 bg-white border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-xl md:text-2xl font-bold text-green-600">
+                                {selectedItems[i] ? selectedItems[i] : '?'}
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Les bulles à cliquer */}
+                    <div className={`flex flex-wrap justify-center gap-4 md:gap-6 ${errorState ? 'animate-shake' : ''}`}>
+                        {items.map((num, i) => {
+                            const isSelected = selectedItems.includes(num);
+                            return (
+                                <button
+                                    key={i}
+                                    onClick={() => handleItemClick(num)}
+                                    className={`bubble font-bold text-2xl md:text-3xl py-4 px-6 md:py-6 md:px-8 rounded-full border-b-4 shadow-md
+                                        ${isSelected 
+                                            ? 'selected' 
+                                            : 'bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200'
+                                        }`}
+                                >
+                                    {num}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        }
+
+        // Montage de l'application React
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
